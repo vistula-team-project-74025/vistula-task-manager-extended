@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Task Manager Extended</title>
+</head>
+<body>
+  <h1>Task Manager Extended</h1>
+  <p><a href="statistics.html">Statistics</a></p>
+
+  <h2>New category</h2>
+  <input id="categoryName" placeholder="Category name">
+  <button id="addCategoryBtn">Add category</button>
+
+  <h2>New task</h2>
+  <input id="taskTitle" placeholder="Title">
+  <input id="taskDescription" placeholder="Description (optional)">
+  <select id="taskCategory"></select>
+  <button id="addTaskBtn">Add task</button>
+
+  <h2>Filters</h2>
+  <select id="filterCategory"></select>
+  <select id="filterStatus">
+    <option value="all">All</option>
+    <option value="false">Incomplete</option>
+    <option value="true">Completed</option>
+  </select>
+  <button id="applyFiltersBtn">Apply filters</button>
+
+  <h2>Tasks</h2>
+  <ul id="taskList"></ul>
+
+  <script src="app.js"></script>
+</body>
+</html>
