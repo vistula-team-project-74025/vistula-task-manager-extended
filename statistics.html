@@ -41,7 +41,9 @@
     async function loadStatistics() {
       const configRes = await fetch("config.json");
       const config = await configRes.json();
-      const headers = { "apikey": config.supabaseKey, "Authorization": `Bearer ${config.supabaseKey}` };
+      const headers = {
+  "apikey": config.supabaseAnonKey
+};
       const [tasksRes, categoriesRes] = await Promise.all([
         fetch(`${config.supabaseUrl}/rest/v1/tasks?select=*`, { headers }),
         fetch(`${config.supabaseUrl}/rest/v1/categories?select=*&order=id.asc`, { headers })
