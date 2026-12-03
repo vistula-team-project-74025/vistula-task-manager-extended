@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task Statistics</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 700px; margin: 30px auto; padding: 0 15px; background: #f5f7fa; color: #222; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .nav-btn { background: #6b7280; color: white; padding: 8px 14px; text-decoration: none; border-radius: 6px; font-weight: bold; }
+    .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); margin-bottom: 20px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+    .stat-box { background: #f0f4ff; padding: 14px; border-radius: 8px; text-align: center; }
+    .stat-number { font-size: 1.6rem; font-weight: bold; color: #1e40af; }
+    button { background: #2563eb; color: white; border: none; padding: 10px 16px; border-radius: 6px; font-size: 1rem; font-weight: bold; cursor: pointer; }
+    ul { padding-left: 20px; }
+    li { margin-bottom: 6px; font-size: 1rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Task Statistics</h1>
+    <a href="index.html" class="nav-btn">Back to Tasks</a>
+  </header>
+  <div class="card">
+    <p><strong>Implemented by Student ID:</strong> <span id="contributorId">73740</span></p>
+    <button id="refreshBtn" onclick="loadStatistics()">Refresh Statistics</button>
+  </div>
+  <div class="card">
+    <h2>Overview</h2>
+    <div class="stat-grid">
+      <div class="stat-box"><div>Total Tasks</div><div class="stat-number" id="totalTasks">-</div></div>
+      <div class="stat-box"><div>Completed Tasks</div><div class="stat-number" id="completedTasks">-</div></div>
+      <div class="stat-box"><div>Incomplete Tasks</div><div class="stat-number" id="incompleteTasks">-</div></div>
+      <div class="stat-box"><div>Completion Rate</div><div class="stat-number" id="completionRate">-</div></div>
+    </div>
+    <h2>Tasks per Category</h2>
+    <ul id="categoryStats"><li>Loading...</li></ul>
+  </div>
+  <script>
+    async function loadStatistics() {
+      const configRes = await fetch("config.json");
+      const config = await configRes.json();
+      const headers = { "apikey": config.supabaseKey, "Authorization": `Bearer ${config.supabaseKey}` };
+      const [tasksRes, categoriesRes] = await Promise.all([
+        fetch(`${config.supabaseUrl}/rest/v1/tasks?select=*`, { headers }),
+        fetch(`${config.supabaseUrl}/rest/v1/categories?select=*&order=id.asc`, { headers })
+      ]);
+      const tasks = await tasksRes.json();
+      const categories = await categoriesRes.json();
+      const total = tasks.length;
+      const completed = tasks.filter(t => t.completed).length;
+      const incomplete = total - completed;
+      const percentage = total > 0 ? ((completed / total) * 100).toFixed(1) : 0;
+      document.getElementById("totalTasks").textContent = total;
+      document.getElementById("completedTasks").textContent = completed;
+      document.getElementById("incompleteTasks").textContent = incomplete;
+      document.getElementById("completionRate").textContent = `${percentage}%`;
+      document.getElementById("categoryStats").innerHTML = categories.map(cat => {
+        const count = tasks.filter(t => t.category_id === cat.id).length;
+        return `<li><strong>${cat.name}:</strong> ${count} task(s)</li>`;
+      }).join("");
+    }
+    loadStatistics();
+  </script>
+</body>
+</html>
